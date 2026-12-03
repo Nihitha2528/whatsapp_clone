@@ -5,145 +5,40 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#087f68">
   <title>WhatsChat</title>
-  <link rel="stylesheet" href="/css/style.css">
-  <script src="/config.js"></script>
+  <style>
+    :root{--bg:#f0f2f5;--panel:#fff;--green:#087f68;--green2:#0b9b7c;--text:#17212b;--muted:#667781;--border:#e4e8eb;--bubble:#e8f5ef;--danger:#c0392b;--hover:#edf5f2;--header:#f7f9fa}
+    *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg)}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:transparent}button:disabled{opacity:.55;cursor:not-allowed}.hidden{display:none!important}
+    .auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#e1f4ed,#f4f6f8)}.auth-card{width:min(420px,100%);background:var(--panel);border-radius:22px;padding:36px;box-shadow:0 20px 60px #1233}.brand{font-weight:800;font-size:22px;color:var(--green)}.auth-card h1{margin:20px 0 4px}.auth-card p{color:var(--muted)}
+    form{display:flex;gap:10px}.auth-card form{flex-direction:column;margin-top:24px}.auth-links{display:flex;flex-wrap:wrap;gap:14px}.auth-links .text-btn{margin-top:8px}input{width:100%;border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--panel);outline:none}input:focus{border-color:var(--green)}
+    .primary{background:var(--green);color:#fff;padding:12px 16px;border-radius:10px;font-weight:600}.primary:hover{background:var(--green2)}.danger{background:var(--danger);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600}.text-btn{color:var(--green);margin-top:14px;padding:2px}.hint{color:var(--muted);font-size:12px}.error{color:var(--danger);margin-top:10px;min-height:1em}
+    .pw-wrap{position:relative}.pw-wrap input{padding-right:70px}.pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--green);font-size:13px;font-weight:600;padding:6px 8px}
+    .app{height:100dvh;display:grid;grid-template-columns:340px 1fr;background:var(--panel)}.sidebar{border-right:1px solid var(--border);display:flex;flex-direction:column;min-width:0}.sidebar header,.chat-header{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;background:var(--header);border-bottom:1px solid var(--border);gap:12px}.header-actions{display:flex;gap:8px}.header-actions button,.back-btn{padding:8px;border-radius:8px}.back-btn{display:none;font-size:20px}
+    .me{padding:12px 18px;color:var(--muted);font-size:13px}.search{padding:10px 12px;display:flex;gap:6px}.search button{background:var(--bubble);border-radius:9px;padding:8px 12px;color:var(--green)}.chat-list,#userResults{overflow:auto}.chat-list{flex:1}#userResults{max-height:40vh}.chat-item,.user-item{display:flex;gap:12px;align-items:center;padding:12px 15px;cursor:pointer;border-bottom:1px solid var(--border)}.chat-item:hover,.user-item:hover,.chat-item.selected{background:var(--hover)}
+    .avatar{width:45px;height:45px;flex:none;border-radius:50%;background:#d8eee6;color:#087f68;display:grid;place-items:center;font-weight:700}.chat-info{display:flex;flex-direction:column;min-width:0;flex:1}.chat-info small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.badge{background:var(--green);color:#fff;border-radius:999px;min-width:20px;padding:0 6px;font-size:12px;text-align:center}
+    .main{min-width:0;position:relative;background:var(--bg)}.welcome{height:100%;display:grid;place-content:center;text-align:center;color:var(--muted)}.logo-large{font-size:70px;color:var(--green)}.chat-pane{height:100%;display:flex;flex-direction:column}.chat-heading{flex:1;display:flex;flex-direction:column;min-width:0}.chat-heading small{color:var(--muted)}
+    .messages{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:6px}.bubble{position:relative;max-width:min(75%,650px);padding:8px 12px;background:var(--panel);border:1px solid var(--border);border-radius:12px 12px 12px 3px}.bubble.mine{align-self:flex-end;background:var(--bubble);border-radius:12px 12px 3px 12px}.sender{font-weight:600;font-size:13px;color:var(--green)}.meta{display:flex;justify-content:flex-end;gap:6px;align-items:center;color:var(--muted);font-size:11px;margin-top:3px}
+    .typing{min-height:18px;padding:0 20px;color:var(--green);font-size:12px}.composer-context{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:var(--header);border-top:1px solid var(--border);font-size:13px}.composer{padding:14px;background:var(--header);border-top:1px solid var(--border)}.composer input{flex:1;border-radius:24px}.attach{font-size:24px;padding:4px 10px;cursor:pointer}.send{border-radius:50%;width:46px;height:46px;padding:0;flex:none}
+    .modal{position:fixed;inset:0;background:#0007;display:grid;place-items:center;padding:20px;z-index:50}.modal-card{position:relative;background:var(--panel);padding:26px;border-radius:16px;width:min(420px,100%);display:flex;flex-direction:column;gap:14px;max-height:90vh;overflow:auto}.modal-card label{display:flex;flex-direction:column;gap:6px}.close{position:absolute;right:15px;top:10px;font-size:24px}.row{display:flex;gap:12px;justify-content:center}.call-bar{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:45;display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 14px}
+    .boot{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}.boot p{margin:0;color:var(--muted)}.spinner{width:38px;height:38px;border:4px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    @media(max-width:760px){.app{grid-template-columns:1fr}.main{display:none}.chat-open .sidebar{display:none}.chat-open .main{display:block}.back-btn{display:block}.chat-pane{height:100dvh}.messages{padding:12px}.bubble{max-width:88%}.auth-card{padding:24px}}
+  </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
 </head>
 <body>
-  <!-- Boot screen: visible while the app checks your session, with a way out if anything fails -->
-  <div id="boot" class="boot" role="status">
-    <div class="spinner" id="bootSpinner"></div>
-    <p id="bootText">Starting WhatsChat…</p>
-    <div id="bootActions" class="row hidden">
-      <button id="bootRetry" class="primary">Retry</button>
-      <button id="bootSignOut" class="danger">Sign out</button>
-    </div>
-  </div>
-
-  <!-- Auth -->
-  <div id="auth" class="auth">
-    <div class="auth-card">
-      <div class="brand">◉ WhatsChat</div>
-      <h1 id="authTitle">Welcome back</h1>
-      <p>Connect, chat and share in real time.</p>
-      <form id="authForm" novalidate>
-        <input id="name" placeholder="Your name" maxlength="32" autocomplete="name" class="hidden">
-        <input id="username" placeholder="Username (3–24 letters, numbers or _)" maxlength="24" autocomplete="username" class="hidden">
-        <small id="usernameHint" class="hint hidden"></small>
-        <input id="email" placeholder="Email" type="email" autocomplete="email" required>
-        <div class="pw-wrap"><input id="password" placeholder="Password (min 8 characters)" type="password" minlength="8" autocomplete="current-password" required><button type="button" class="pw-toggle" data-toggle-password="password" aria-label="Show password" title="Show password">Show</button></div>
-        <button class="primary" id="authSubmit">Sign in</button>
-      </form>
-      <button class="text-btn" id="toggleAuth" type="button">New here? Create an account</button>
-      <div class="auth-links">
-        <button class="text-btn" id="forgotPassword" type="button">Forgot password?</button>
-        <button class="text-btn" id="forgotUsername" type="button">Forgot username?</button>
-      </div>
-      <div id="authError" class="error" role="alert"></div>
-    </div>
-  </div>
-
-  <!-- App -->
-  <div id="app" class="app hidden">
-    <aside class="sidebar">
-      <header>
-        <div class="brand">◉ WhatsChat</div>
-        <div class="header-actions">
-          <button id="profileBtn" title="Profile" aria-label="Profile">⚙</button>
-          <button id="logout" title="Sign out" aria-label="Sign out">⇥</button>
-        </div>
-      </header>
-      <div class="me" id="me"></div>
-      <div class="search">
-        <input id="search" placeholder="Search people" autocomplete="off">
-        <button id="newChat" title="New chat" aria-label="New chat">＋</button>
-        <button id="newGroup" title="New group" aria-label="New group">▣</button>
-      </div>
-      <div id="userResults"></div>
-      <div id="chatList" class="chat-list"></div>
-    </aside>
-
-    <main class="main">
-      <div id="welcome" class="welcome"><div class="logo-large">◉</div><h2>WhatsChat</h2><p>Select a chat or start a conversation.</p></div>
-      <section id="chatPane" class="chat-pane hidden">
-        <header class="chat-header">
-          <button id="backBtn" class="back-btn" title="Back" aria-label="Back">←</button>
-          <div id="chatAvatar" class="avatar"></div>
-          <div class="chat-heading"><strong id="chatTitle"></strong><small id="chatSub"></small></div>
-          <div class="header-actions">
-            <button id="callBtn" title="Voice call" aria-label="Voice call">☎</button>
-            <button id="videoBtn" title="Video call" aria-label="Video call">▶</button>
-            <button id="infoBtn" title="Chat info" aria-label="Chat info">ⓘ</button>
-          </div>
-        </header>
-        <div id="messages" class="messages"></div>
-        <div id="typing" class="typing" aria-live="polite"></div>
-        <div id="composerContext" class="composer-context hidden"><span id="contextText"></span><button id="contextCancel" type="button" aria-label="Cancel">×</button></div>
-        <form id="composer" class="composer">
-          <label class="attach" title="Attach file">＋<input id="file" type="file" hidden></label>
-          <input id="message" placeholder="Message" autocomplete="off" maxlength="4000">
-          <button class="primary send" type="submit" aria-label="Send">➤</button>
-        </form>
-      </section>
-    </main>
-  </div>
-
+  <div id="boot" class="boot" role="status"><div class="spinner" id="bootSpinner"></div><p id="bootText">Starting WhatsChat…</p><div id="bootActions" class="row hidden"><button id="bootRetry" class="primary">Retry</button><button id="bootSignOut" class="danger">Sign out</button></div></div>
+  <div id="auth" class="auth"><div class="auth-card"><div class="brand">◉ WhatsChat</div><h1 id="authTitle">Welcome back</h1><p>Connect, chat and share in real time.</p>
+    <form id="authForm" novalidate><input id="name" placeholder="Your name" maxlength="32" autocomplete="name" class="hidden"><input id="username" placeholder="Username (3–24 letters, numbers or _)" maxlength="24" autocomplete="username" class="hidden"><small id="usernameHint" class="hint hidden"></small><input id="email" placeholder="Email" type="email" autocomplete="email" required><div class="pw-wrap"><input id="password" placeholder="Password (min 8 characters)" type="password" minlength="8" autocomplete="current-password" required><button type="button" class="pw-toggle" data-toggle-password="password" aria-label="Show password">Show</button></div><button class="primary" id="authSubmit">Sign in</button></form>
+    <button class="text-btn" id="toggleAuth" type="button">New here? Create an account</button><div class="auth-links"><button class="text-btn" id="forgotPassword" type="button">Forgot password?</button><button class="text-btn" id="forgotUsername" type="button">Forgot username?</button></div><div id="authError" class="error" role="alert"></div>
+  </div></div>
+  <div id="app" class="app hidden"><aside class="sidebar"><header><div class="brand">◉ WhatsChat</div><div class="header-actions"><button id="profileBtn" title="Profile">⚙</button><button id="logout" title="Sign out">⇥</button></div></header><div class="me" id="me"></div><div class="search"><input id="search" placeholder="Search people" autocomplete="off"><button id="newChat" title="New chat">＋</button><button id="newGroup" title="New group">▣</button></div><div id="userResults"></div><div id="chatList" class="chat-list"></div></aside><main class="main"><div id="welcome" class="welcome"><div class="logo-large">◉</div><h2>WhatsChat</h2><p>Select a chat or start a conversation.</p></div><section id="chatPane" class="chat-pane hidden"><header class="chat-header"><button id="backBtn" class="back-btn">←</button><div id="chatAvatar" class="avatar"></div><div class="chat-heading"><strong id="chatTitle"></strong><small id="chatSub"></small></div><div class="header-actions"><button id="callBtn">☎</button><button id="videoBtn">▶</button><button id="infoBtn">ⓘ</button></div></header><div id="messages" class="messages"></div><div id="typing" class="typing"></div><div id="composerContext" class="composer-context hidden"><span id="contextText"></span><button id="contextCancel" type="button">×</button></div><form id="composer" class="composer"><label class="attach">＋<input id="file" type="file" hidden></label><input id="message" placeholder="Message" maxlength="4000" autocomplete="off"><button class="primary send" type="submit">➤</button></form></section></main></div>
   <div id="reactionPicker" class="reaction-picker hidden"></div>
-
-  <!-- Modals -->
-  <div id="profileModal" class="modal hidden"><div class="modal-card">
-    <button class="close" data-close="profileModal" aria-label="Close">×</button>
-    <h2>Your profile</h2>
-    <label>Display name<input id="profileName" maxlength="48"></label>
-    <label>Username<input id="profileUsername" disabled></label>
-    <label>About<input id="profileAbout" maxlength="140"></label>
-    <button id="saveProfile" class="primary">Save</button>
-    <div id="profileError" class="error"></div>
-  </div></div>
-
-  <div id="recoveryModal" class="modal hidden"><div class="modal-card">
-    <button class="close" data-close="recoveryModal" aria-label="Close">×</button>
-    <h2 id="recoveryTitle">Account recovery</h2>
-    <p id="recoveryHint">Enter your registered email.</p>
-    <input id="recoveryEmail" type="email" placeholder="Registered email" autocomplete="email">
-    <button class="primary" id="recoverySubmit">Continue</button>
-    <div id="recoveryResult" class="error"></div>
-  </div></div>
-
-  <div id="newPasswordModal" class="modal hidden"><div class="modal-card">
-    <h2>Set a new password</h2>
-    <p id="newPasswordHint" class="hint">Verifying your reset link…</p>
-    <div class="pw-wrap"><input id="newPassword" type="password" minlength="8" placeholder="New password (min 8 characters)" autocomplete="new-password" disabled><button type="button" class="pw-toggle" data-toggle-password="newPassword" aria-label="Show password" title="Show password">Show</button></div>
-    <button class="primary" id="newPasswordSubmit" disabled>Update password</button>
-    <div id="newPasswordResult" class="error"></div>
-    <button class="text-btn" id="newPasswordBack" type="button">Back to sign in</button>
-  </div></div>
-
-  <div id="groupModal" class="modal hidden"><div class="modal-card">
-    <button class="close" data-close="groupModal" aria-label="Close">×</button>
-    <h2>Create group</h2>
-    <label>Group name<input id="groupName" maxlength="60"></label>
-    <p class="hint">Search for people in the sidebar and tap them to add or remove.</p>
-    <div id="selectedMembers"></div>
-    <button id="createGroup" class="primary">Create group</button>
-    <div id="groupError" class="error"></div>
-  </div></div>
-
-  <div id="infoModal" class="modal hidden"><div class="modal-card">
-    <button class="close" data-close="infoModal" aria-label="Close">×</button>
-    <h2 id="infoTitle">Chat info</h2>
-    <div id="infoMembers" class="info-members"></div>
-    <button id="leaveGroup" class="danger hidden">Leave group</button>
-  </div></div>
-
-  <div id="callModal" class="modal hidden"><div class="modal-card center">
-    <h2 id="callTitle">Incoming call</h2>
-    <p id="callText"></p>
-    <div class="row"><button id="callAccept" class="primary">Accept</button><button id="callDecline" class="danger">Decline</button></div>
-  </div></div>
-
+  <div id="profileModal" class="modal hidden"><div class="modal-card"><button class="close" data-close="profileModal">×</button><h2>Your profile</h2><label>Display name<input id="profileName"></label><label>Username<input id="profileUsername" disabled></label><label>About<input id="profileAbout"></label><button id="saveProfile" class="primary">Save</button><div id="profileError" class="error"></div></div></div>
+  <div id="recoveryModal" class="modal hidden"><div class="modal-card"><button class="close" data-close="recoveryModal">×</button><h2 id="recoveryTitle">Account recovery</h2><p id="recoveryHint">Enter your registered email.</p><input id="recoveryEmail" type="email"><button class="primary" id="recoverySubmit">Continue</button><div id="recoveryResult" class="error"></div></div></div>
+  <div id="newPasswordModal" class="modal hidden"><div class="modal-card"><h2>Set a new password</h2><p id="newPasswordHint" class="hint"></p><div class="pw-wrap"><input id="newPassword" type="password" minlength="8"><button type="button" class="pw-toggle" data-toggle-password="newPassword">Show</button></div><button class="primary" id="newPasswordSubmit">Update password</button><div id="newPasswordResult" class="error"></div><button class="text-btn" id="newPasswordBack" type="button">Back to sign in</button></div></div>
+  <div id="groupModal" class="modal hidden"><div class="modal-card"><button class="close" data-close="groupModal">×</button><h2>Create group</h2><label>Group name<input id="groupName"></label><p class="hint">Search for people and tap them to add or remove.</p><div id="selectedMembers"></div><button id="createGroup" class="primary">Create group</button><div id="groupError" class="error"></div></div></div>
+  <div id="infoModal" class="modal hidden"><div class="modal-card"><button class="close" data-close="infoModal">×</button><h2 id="infoTitle">Chat info</h2><div id="infoMembers"></div><button id="leaveGroup" class="danger hidden">Leave group</button></div></div>
+  <div id="callModal" class="modal hidden"><div class="modal-card"><h2 id="callTitle">Incoming call</h2><p id="callText"></p><div class="row"><button id="callAccept" class="primary">Accept</button><button id="callDecline" class="danger">Decline</button></div></div></div>
   <div id="callBar" class="call-bar hidden"><span id="callStatus">In call</span><button id="hangup" class="danger">End call</button></div>
-
-  <script type="module" src="/js/main.js"></script>
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>
