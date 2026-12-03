@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#087f68">
+  <title>WhatsChat</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+</head>
+<body>
+  <!-- Boot screen: visible while the app checks your session, with a way out if anything fails -->
+  <div id="boot" class="boot" role="status">
+    <div class="spinner" id="bootSpinner"></div>
+    <p id="bootText">Starting WhatsChat…</p>
+    <div id="bootActions" class="row hidden">
+      <button id="bootRetry" class="primary">Retry</button>
+      <button id="bootSignOut" class="danger">Sign out</button>
+    </div>
+  </div>
+
+  <!-- Auth -->
+  <div id="auth" class="auth">
+    <div class="auth-card">
+      <div class="brand">◉ WhatsChat</div>
+      <h1 id="authTitle">Welcome back</h1>
+      <p>Connect, chat and share in real time.</p>
+      <form id="authForm" novalidate>
+        <input id="name" placeholder="Your name" maxlength="32" autocomplete="name" class="hidden">
+        <input id="username" placeholder="Username (3–24 letters, numbers or _)" maxlength="24" autocomplete="username" class="hidden">
+        <small id="usernameHint" class="hint hidden"></small>
+        <input id="email" placeholder="Email" type="email" autocomplete="email" required>
+        <div class="pw-wrap"><input id="password" placeholder="Password (min 8 characters)" type="password" minlength="8" autocomplete="current-password" required><button type="button" class="pw-toggle" data-toggle-password="password" aria-label="Show password" title="Show password">Show</button></div>
+        <button class="primary" id="authSubmit">Sign in</button>
+      </form>
+      <button class="text-btn" id="toggleAuth" type="button">New here? Create an account</button>
+      <div class="auth-links">
+        <button class="text-btn" id="forgotPassword" type="button">Forgot password?</button>
+        <button class="text-btn" id="forgotUsername" type="button">Forgot username?</button>
+      </div>
+      <div id="authError" class="error" role="alert"></div>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <header>
+        <div class="brand">◉ WhatsChat</div>
+        <div class="header-actions">
+          <button id="profileBtn" title="Profile" aria-label="Profile">⚙</button>
+          <button id="logout" title="Sign out" aria-label="Sign out">⇥</button>
+        </div>
+      </header>
+      <div class="me" id="me"></div>
+      <div class="search">
+        <input id="search" placeholder="Search people" autocomplete="off">
+        <button id="newChat" title="New chat" aria-label="New chat">＋</button>
+        <button id="newGroup" title="New group" aria-label="New group">▣</button>
+      </div>
+      <div id="userResults"></div>
+      <div id="chatList" class="chat-list"></div>
+    </aside>
+
+    <main class="main">
+      <div id="welcome" class="welcome"><div class="logo-large">◉</div><h2>WhatsChat</h2><p>Select a chat or start a conversation.</p></div>
+      <section id="chatPane" class="chat-pane hidden">
+        <header class="chat-header">
+          <button id="backBtn" class="back-btn" title="Back" aria-label="Back">←</button>
+          <div id="chatAvatar" class="avatar"></div>
+          <div class="chat-heading"><strong id="chatTitle"></strong><small id="chatSub"></small></div>
+          <div class="header-actions">
+            <button id="callBtn" title="Voice call" aria-label="Voice call">☎</button>
+            <button id="videoBtn" title="Video call" aria-label="Video call">▶</button>
+            <button id="infoBtn" title="Chat info" aria-label="Chat info">ⓘ</button>
+          </div>
+        </header>
+        <div id="messages" class="messages"></div>
+        <div id="typing" class="typing" aria-live="polite"></div>
+        <div id="composerContext" class="composer-context hidden"><span id="contextText"></span><button id="contextCancel" type="button" aria-label="Cancel">×</button></div>
+        <form id="composer" class="composer">
+          <label class="attach" title="Attach file">＋<input id="file" type="file" hidden></label>
+          <input id="message" placeholder="Message" autocomplete="off" maxlength="4000">
+          <button class="primary send" type="submit" aria-label="Send">➤</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div id="reactionPicker" class="reaction-picker hidden"></div>
+
+  <!-- Modals -->
+  <div id="profileModal" class="modal hidden"><div class="modal-card">
+    <button class="close" data-close="profileModal" aria-label="Close">×</button>
+    <h2>Your profile</h2>
+    <label>Display name<input id="profileName" maxlength="48"></label>
+    <label>Username<input id="profileUsername" disabled></label>
+    <label>About<input id="profileAbout" maxlength="140"></label>
+    <button id="saveProfile" class="primary">Save</button>
+    <div id="profileError" class="error"></div>
+  </div></div>
+
+  <div id="recoveryModal" class="modal hidden"><div class="modal-card">
+    <button class="close" data-close="recoveryModal" aria-label="Close">×</button>
+    <h2 id="recoveryTitle">Account recovery</h2>
+    <p id="recoveryHint">Enter your registered email.</p>
+    <input id="recoveryEmail" type="email" placeholder="Registered email" autocomplete="email">
+    <button class="primary" id="recoverySubmit">Continue</button>
+    <div id="recoveryResult" class="error"></div>
+  </div></div>
+
+  <div id="newPasswordModal" class="modal hidden"><div class="modal-card">
+    <h2>Set a new password</h2>
+    <p id="newPasswordHint" class="hint">Verifying your reset link…</p>
+    <div class="pw-wrap"><input id="newPassword" type="password" minlength="8" placeholder="New password (min 8 characters)" autocomplete="new-password" disabled><button type="button" class="pw-toggle" data-toggle-password="newPassword" aria-label="Show password" title="Show password">Show</button></div>
+    <button class="primary" id="newPasswordSubmit" disabled>Update password</button>
+    <div id="newPasswordResult" class="error"></div>
+    <button class="text-btn" id="newPasswordBack" type="button">Back to sign in</button>
+  </div></div>
+
+  <div id="groupModal" class="modal hidden"><div class="modal-card">
+    <button class="close" data-close="groupModal" aria-label="Close">×</button>
+    <h2>Create group</h2>
+    <label>Group name<input id="groupName" maxlength="60"></label>
+    <p class="hint">Search for people in the sidebar and tap them to add or remove.</p>
+    <div id="selectedMembers"></div>
+    <button id="createGroup" class="primary">Create group</button>
+    <div id="groupError" class="error"></div>
+  </div></div>
+
+  <div id="infoModal" class="modal hidden"><div class="modal-card">
+    <button class="close" data-close="infoModal" aria-label="Close">×</button>
+    <h2 id="infoTitle">Chat info</h2>
+    <div id="infoMembers" class="info-members"></div>
+    <button id="leaveGroup" class="danger hidden">Leave group</button>
+  </div></div>
+
+  <div id="callModal" class="modal hidden"><div class="modal-card center">
+    <h2 id="callTitle">Incoming call</h2>
+    <p id="callText"></p>
+    <div class="row"><button id="callAccept" class="primary">Accept</button><button id="callDecline" class="danger">Decline</button></div>
+  </div></div>
+
+  <div id="callBar" class="call-bar hidden"><span id="callStatus">In call</span><button id="hangup" class="danger">End call</button></div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
