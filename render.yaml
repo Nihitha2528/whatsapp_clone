@@ -10,6 +10,6 @@ services:
       - key: NODE_ENV
         value: production
       - key: SUPABASE_URL
-        sync: false
+        sync: True
       - key: SUPABASE_ANON_KEY
-        sync: false
+        sync: True
