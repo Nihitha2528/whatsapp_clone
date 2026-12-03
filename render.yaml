@@ -9,7 +9,7 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: SUPABASE_URL
+      - key:https://uywmsjblgqrvrjjphzul.supabase.co
         sync: false
-      - key: SUPABASE_ANON_KEY
+      - key: sb_publishable_ePkh_yKHwgUW5I57-zW4Jg_O0iqrT4k
         sync: false
